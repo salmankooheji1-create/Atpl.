@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ATPL Question Bank Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --panel: #ffffff;
+      --accent: #0071e3;
+      --accent-soft: #e5f1ff;
+      --text-main: #1d1d1f;
+      --text-muted: #6e6e73;
+      --danger: #ff3b30;
+      --success: #34c759;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-soft: 0 20px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .shell {
+      max-width: 1100px;
+      width: 100%;
+      background: linear-gradient(145deg, #fdfdfd, #f5f5f7);
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .main {
+      background: var(--panel);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 113, 227, 0.08);
+      color: #0071e3;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #d2d2d7;
+      font-size: 13px;
+      background: #fbfbfd;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 12px;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 0;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      transition: transform 0.08s ease, box-shadow 0.08s ease,
+        background 0.15s ease;
+      box-shadow: 0 8px 16px rgba(0, 113, 227, 0.25);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(0, 113, 227, 0.3);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(0, 113, 227, 0.25);
+    }
+
+    .stats {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #f0f0f5;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: #f2f2f7;
+      color: var(--text-muted);
+    }
+
+    .badge-success {
+      background: rgba(52, 199, 89, 0.12);
+      color: var(--success);
+    }
+
+    .badge-danger {
+      background: rgba(255, 59, 48, 0.12);
+      color: var(--danger);
+    }
+
+    .progress-wrapper {
+      width: 100%;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #e5e5ea;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #0071e3, #34c759);
+      transition: width 0.25s ease-out;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .question-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .question-text {
+      font-size: 17px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .answer {
+      border-radius: var(--radius-md);
+      border: 1px solid #e5e5ea;
+      padding: 9px 11px;
+      display: flex;
+      gap: 8px;
+      cursor: pointer;
+      background: #fbfbfd;
+      font-size: 14px;
+      transition: border 0.15s ease, box-shadow 0.15s ease,
+        background 0.15s ease, transform 0.05s ease;
+    }
+
+    .answer:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .answer.selected {
+      border-color: var(--accent);
+      background: #f0f6ff;
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .answer.correct {
+      border-color: var(--success);
+      background: rgba(52, 199, 89, 0.08);
+    }
+
+    .answer.incorrect {
+      border-color: var(--danger);
+      background: rgba(255, 59, 48, 0.07);
+    }
+
+    .answer-letter {
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid #d2d2d7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .answer-text {
+      flex: 1;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .btn-secondary,
+    .btn-primary-small {
+      border-radius: 999px;
+      border: 1px solid #d2d2d7;
+      background: #f5f5f7;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn-primary-small {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 12px rgba(0, 113, 227, 0.25);
+    }
+
+    .btn-primary-small:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .feedback {
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .feedback.correct {
+      color: var(--success);
+    }
+
+    .feedback.incorrect {
+      color: var(--danger);
+    }
+
+    .explanation {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f5f5f7;
+    }
+
+    .empty-state {
+      font-size: 14px;
+      color: var(--text-muted);
+      padding: 10px;
+      border-radius: 10px;
+      background: #f5f5f7;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="pill">ATPL Question Bank</div>
+      <div class="title">Your ATPL Trainer</div>
+      <div class="subtitle">
+        All questions are from your highlighted DOCX bank. Choose how many questions you want and start.
+      </div>
+
+      <div>
+        <div class="label">Questions per session</div>
+        <input type="number" id="questionCount" min="1" value="25" />
+      </div>
+
+      <button class="btn" id="startBtn">Start Session</button>
+
+      <div class="stats">
+        <div class="stats-row">
+          <span>Total questions in bank</span>
+          <span id="totalQuestionsBadge" class="badge">0</span>
+        </div>
+        <div class="stats-row">
+          <span>Correct this session</span>
+          <span id="correctBadge" class="badge badge-success">0</span>
+        </div>
+        <div class="stats-row">
+          <span>Wrong this session</span>
+          <span id="wrongBadge" class="badge badge-danger">0</span>
+        </div>
+        <div class="stats-row">
+          <span>Accuracy</span>
+          <span id="accuracyBadge" class="badge">0%</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="progress-wrapper">
+        <div class="progress-top">
+          <span id="sessionTitle">No session running</span>
+          <span id="progressLabel">0 / 0</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div id="questionContainer">
+        <div class="empty-state">
+          Start a session from the left panel to begin practicing your ATPL questions.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+const QUESTION_BANK = [
+{
+      id: "142",
+      subject: "Ab-initio",
+      text: "The fuselage structure of a modern pressurised transport aeroplane is an example of a..",
+      options: [
+        "semi-truss structure.",
+        "semi -monocoque structure.",
+        "truss structure.",
+        "pure monocoque structure."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "382",
+      subject: "Ab-initio",
+      text: "The fan in a high by -pass ratio turbo -jet engine produces:",
+      options: [
+        "the least part of the thrust.",
+        "the greatest part of the thrust.",
+        "half the thrust.",
+        "none of the thrust."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "381",
+      subject: "Ab-initio",
+      text: "The reason for using inverters in an electrical system is:",
+      options: [
+        "to change AC into DC.",
+        "to avoid a short circuit.",
+        "to change the DC voltage.",
+        "to change DC into AC."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "383",
+      subject: "Ab-initio",
+      text: "The pilot`s control input in a Fly -By-Wire system is..",
+      options: [
+        "linked by mechanical cables directly to the flight control surface.",
+        "converted into an electrical signal and linked via a computer to the flight control surface.",
+        "linked mechanically to a computer and th en to the flight control surface.",
+        "linked by electrical wires directly to the flight control surface."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "385",
+      subject: "Ab-initio",
+      text: "In flight, the cabin air for large jet transport aeroplanes is usually supplied by  ..",
+      options: [
+        "single radial compressors.",
+        "engine compressors.",
+        "ram air intakes.",
+        "piston compressors."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "384",
+      subject: "Ab-initio",
+      text: "A cabin pressure controller maintains a pre -set cabin altitude by regulating the..",
+      options: [
+        "position of the duct relief valve/valves.",
+        "position of the inward relief valve.",
+        "mass air flow into the cabin.",
+        "position of the outflow valve/valves."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "319",
+      subject: "Ab-initio",
+      text: "EPR can be defined as the ratio of:",
+      options: [
+        "the total turbine outlet pressure to the total compressor outlet pressure.",
+        "the total turbine inlet pressure to the total compressor inlet pressure.",
+        "the total turbine outlet pressure to t he total compressor inlet pressure.",
+        "the total turbine inlet pressure to the total compressor outlet pressure."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "320",
+      subject: "Ab-initio",
+      text: "In jet aircraft equipped with a thermal anti -ice system, this is primarily supplied by..",
+      options: [
+        "mechanical anti -icing boots.",
+        "electrically heating the surfaces to be protected.",
+        "ram air, heated via a heat exchanger.",
+        "bleed air from the engines."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "321",
+      subject: "Ab-initio",
+      text: "When large transport aeroplanes are flying at high speed, full rudder deflection would cause excessive loads on the structure. What system is fitted to the rudder to prevent this happening?",
+      options: [
+        "Rudder trim system.",
+        "Fully powered rudder control.",
+        "Rudder ratio or rudder travel chang er.",
+        "Yaw damper system."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "322",
+      subject: "Ab-initio",
+      text: "A bus bar is:",
+      options: [
+        "the stator of a moving coil instrument.",
+        "a distribution means for electrical power.",
+        "a device which may only be used in DC circuits.",
+        "a device permitting operation of two or more sw itches together."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "323",
+      subject: "Ab-initio",
+      text: "The most widely used AC frequency in aircraft is:",
+      options: [
+        "115 Hz.",
+        "50 Hz.",
+        "60 Hz.",
+        "400 Hz."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "104",
+      subject: "Ab-initio",
+      text: "The input and output of a static inverter are respectively:",
+      options: [
+        "AC and AC.",
+        "AC and DC.",
+        "DC and DC.",
+        "DC and AC."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "324",
+      subject: "Ab-initio",
+      text: "In a commercial transport aeroplane the landing gear normal operating system is usually..",
+      options: [
+        "mechanically operated.",
+        "pneumatically operated.",
+        "electrically operated.",
+        "hydraulically operated."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "325",
+      subject: "Ab-initio",
+      text: "Alternating current can be derived from direct current by..",
+      options: [
+        "a transformer.",
+        "a rectifier.",
+        "an inverter.",
+        "an alternating current motor."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "129",
+      subject: "Ab-initio",
+      text: "Primary flight controls are ..",
+      options: [
+        "ailerons, elevators and rudder.",
+        "ailerons, elevators, rudde r and flaps.",
+        "control wheel or stick, rudder pedals, flap lever and throttle.",
+        "control wheel or stick, rudder pedals and speed brake."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "143",
+      subject: "Ab-initio",
+      text: "What is the main purpose of a hydraulic system in an aircraft?",
+      options: [
+        "To move large control surfaces.",
+        "To warm up the fuel and cool down integrated drive generators (IDGs).",
+        "To damp out movement while landing and taxiing.",
+        "Use for lubrication."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "130",
+      subject: "Ab-initio",
+      text: "Holding procedure – The outbound time for a holding pattern above 14000 ft in still air conditions is",
+      options: [
+        "1 minute.",
+        "2 minutes 30 seconds.",
+        "1 minute 30 seconds.",
+        "2 minutes."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "144",
+      subject: "Ab-initio",
+      text: "The vertical separation minimum between opposite direction aircraft flying under IFR below flight level 290 is..",
+      options: [
+        "2000 feet (600 m).",
+        "500 feet (150 m).",
+        "1000 feet (300 m).",
+        "1500 feet (450 m)."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "131",
+      subject: "Ab-initio",
+      text: "Regarding runway characteristics, the clearway is..",
+      options: [
+        "trapezoidal, and the inner width is twice that of the outer width.",
+        "semi-circular, with a radius twice that of the runway width.",
+        "rectangular, and it is located on the ground or on water.",
+        "conical, with a total length at least half that of the TORA."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "146",
+      subject: "Ab-initio",
+      text: "What is the vertical separation minimum between FL290 and FL410 in RVSM airspace?",
+      options: [
+        "300 m (1000 ft)",
+        "1200 m (4000 ft)",
+        "600 m (2000 ft)",
+        "900 m (3000 ft) Revision:  Original Date:  28.12.2022 Ab-initio Technical Exam Question Bank"
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "88",
+      subject: "Ab-initio",
+      text: "Required Navigation Performance (RNP) is a statement of the navigation performance necessary for../////original question ..RNP is?",
+      options: [
+        "the clearance of obstacles in the approach sector.",
+        "operation on aerodromes.",
+        "the clearance of obstacles during take -off.",
+        "operation within a defined airspace."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "147",
+      subject: "Ab-initio",
+      text: "In the climb after take -off, the change from QNH to Standard Pressure Setting shall be made at..",
+      options: [
+        "the transition layer.",
+        "a level specified by ATC.",
+        "the transition altitude.",
+        "the transition level."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "148",
+      subject: "Ab-initio",
+      text: "When flying on an airway with an easterly magnetic heading,  the correct flight level will be..",
+      options: [
+        "usually even.",
+        "usually odd.",
+        "always odd.",
+        "always even. Revision:  Original"
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "149",
+      subject: "Ab-initio",
+      text: "The acronym PAPI stands for..",
+      options: [
+        "Precision Approach Power Indicator.",
+        "Precision Approach Path Index.",
+        "Precision Approach Power Index.",
+        "Precision Approach Path Indicator."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "150",
+      subject: "Ab-initio",
+      text: "The abbreviation \"MDA\" means:",
+      options: [
+        "Minimum Decision Altitude",
+        "Minimum Descent Attitude",
+        "Maximum Drift Angle",
+        "Minimum Descent Altitude"
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "387",
+      subject: "Ab-initio",
+      text: "The stopway is located at the end of the?",
+      options: [
+        "Take -Off Run Available (TORA).",
+        "Accelerate -Stop Distance Available (ASDA).",
+        "Landing Distance Available (LDA).",
+        "Take-Off Distance Available (TODA)."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "151",
+      subject: "Ab-initio",
+      text: "The Minimum Sector Altitudes (MSAs) provide an obstacle clearance of at least 300 m (1000 ft) within a circle, associated with the homing facility for the approach procedure of that aerodrome. – The circle has a radius of..",
+      options: [
+        "5 NM.",
+        "20 NM.",
+        "10 NM.",
+        "25 NM."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "326",
+      subject: "Ab-initio",
+      text: "What is the meaning of the abbreviation OCA?",
+      options: [
+        "Obstruction clearance altitude",
+        "Obstacle clearance altitude",
+        "Oceanic clearance area",
+        "Obstacle clearance area"
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "152",
+      subject: "Ab-initio",
+      text: "What does the abbreviation ATIS stand for?",
+      options: [
+        "Automatic Terminal Instruction Service",
+        "Automatic Terminal Information Status",
+        "Automatic Terminal Information Service",
+        "Automatic Transferable Information Service"
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "153",
+      subject: "Ab-initio",
+      text: "The transition level is..",
+      options: [
+        "the highest available flight level  below the transition altitude that has been established.",
+        "calculated and declared for an approach by the pilot -in command.",
+        "the lowest flight level available for use above the transition altitude.",
+        "published for each aerodrome in the AIP, Section MAP."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "120",
+      subject: "Ab-initio",
+      text: "In a non -standard holding pattern turns are made:",
+      options: [
+        "to the right.",
+        "in a direction depending on the wind direction.",
+        "in either direction depending on the entry.",
+        "to the left."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "327",
+      subject: "Ab-initio",
+      text: "When does the pilot change from flight level to altitude?",
+      options: [
+        "At the transition altitude.",
+        "At the transition level.",
+        "At or below the transition level.",
+        "Below the transition level."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "154",
+      subject: "Ab-initio",
+      text: "What is the preferred ILS glide path for a precision approach",
+      options: [
+        "2.5%",
+        "3 degrees",
+        "5 degrees",
+        "3%"
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "380",
+      subject: "Ab-initio",
+      text: "What does the abbreviation DER stand for?",
+      options: [
+        "Displaced End of Runway.",
+        "Distance Error in Routing.",
+        "Departure End of Runway.",
+        "Direct Entry Route."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "318",
+      subject: "Ab-initio",
+      text: "A nautical mile is equivalent to:",
+      options: [
+        "1012 metres",
+        "1609 metres",
+        "1500 metres",
+        "1852 metres"
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "156",
+      subject: "Ab-initio",
+      text: "The transition layer is the airspace located..",
+      options: [
+        "above the Transition Level.",
+        "where the atmospheric pressure equals 1013.2 hPa.",
+        "between the Transition Level and the Transition Altitude.",
+        "below the Transition Altitude."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "328",
+      subject: "Ab-initio",
+      text: "What is affected by a displaced threshold of an active runway?",
+      options: [
+        "ASDA",
+        "TORA",
+        "TODA",
+        "LDA"
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "379",
+      subject: "Ab-initio",
+      text: "In which of the following ATC clearances is the QNH altimeter setting included?",
+      options: [
+        "In climb, when first cleared to an altitude above the transition level.",
+        "In all climb or descent ATC clearances to an altitude.",
+        "In all clearances to altitudes below 2000 ft above aerodrome level.",
+        "In descent, when first cleared to an altitude below the transition level"
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "290",
+      subject: "Ab-initio",
+      text: "A human breathing 100% oxygen at 33700 ft is the equivalent of breathing air at..",
+      options: [
+        "sea level.",
+        "10000 ft.",
+        "8000 ft.",
+        "21300 ft."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "372",
+      subject: "Ab-initio",
+      text: "The atmosphere contains the following gases:",
+      options: [
+        "78% nitrogen, 21% oxygen, 0.03% carbon dioxide, rest: rare gases.",
+        "78% helium, 21% oxygen, 1% carbon monoxide, rest: rare gases.",
+        "78% helium, 21% oxygen, 0.03% carbon dioxide, rest: rare gases.",
+        "78% oxyg en, 21% nitrogen, 1% carbon monoxide, rest: rare gases."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "395",
+      subject: "Ab-initio",
+      text: "The symptoms of hypoxia include..",
+      options: [
+        "visual disturbances, lack of concentration, euphoria.",
+        "dizziness and hypothermia.",
+        "dull headache and bends.",
+        "nausea and barotitis."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "396",
+      subject: "Ab-initio",
+      text: "Air at an altitude of 18000 feet contains approximately..",
+      options: [
+        "10% oxygen.",
+        "15% oxygen.",
+        "5% oxygen.",
+        "21% oxygen."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "394",
+      subject: "Ab-initio",
+      text: "TUC (Time of Useful Consciousness) is..",
+      options: [
+        "the length of time during which an individual can act with both mental and physical efficiency after pressure loss.",
+        "the time after pressure loss until decompression sickness sets in.",
+        "measured from the moment at which an individual starts being exposed to hypoxia and death.",
+        "the time before becoming unconscious at a sudden pressure loss."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "329",
+      subject: "Ab-initio",
+      text: "The percentage of oxygen in the air at an altitude of approximately 34000 ft is",
+      options: [
+        "21%.",
+        "10.5%.",
+        "5%.",
+        "42%."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "69",
+      subject: "Ab-initio",
+      text: "hypoxia is most often caused by..",
+      options: [
+        "fluctuations in cabin altitude due to malfunction of the cabin pressurisation system.",
+        "sub-aqua or scuba diving within the 48 hours following a flight.",
+        "climbing to a high altitude without additional oxygen or loss of cabin pressurisation at high altitude.",
+        "descending at high  speed without supplementary oxygen."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "164",
+      subject: "Ab-initio",
+      text: "CAS is obtained from IAS by correcting for the:",
+      options: [
+        "density.",
+        "manoeuvring error.",
+        "position and instrument errors.",
+        "position and density errors."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "342",
+      subject: "Ab-initio",
+      text: "Due to its conception, the altimeter measures a :",
+      options: [
+        "density altitude.",
+        "true altitude.",
+        "temperature altitude.",
+        "pressure altitude"
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "165",
+      subject: "Ab-initio",
+      text: "The maximum range for indication of a radio altimeter is typically from the ground to:",
+      options: [
+        "greater than 10 000 ft.",
+        "10 000 ft.",
+        "500 ft.",
+        "2 500 ft."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "167",
+      subject: "Ab-initio",
+      text: "In the event of a failure, a fail -operational flight control system will operate as a:",
+      options: [
+        "fail-passive system.",
+        "fail-operational hybrid system.",
+        "fail-safe system.",
+        "fail-redundant system."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "168",
+      subject: "Ab-initio",
+      text: "Total Air Temperature (TAT) is:",
+      options: [
+        "higher or equal to Static Air Temperature (SAT)",
+        "TAT is a function of altitude and SAT.",
+        "Higher or equal to static air temperature (SAT), depending on altitude and SAT.",
+        "lower than Static Air Temperature (SAT)"
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "343",
+      subject: "Ab-initio",
+      text: "When flying in cold air (colder than standard atmosphere), indicated altitude is:",
+      options: [
+        "the same as the true altitude.",
+        "lower than the true altitude.",
+        "higher than the true altitude.",
+        "equal to the standard altitude."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "76",
+      subject: "Ab-initio",
+      text: "The Minimum Equipment List (MEL) defines the equipment which can be inoperative when undertaking a flight and the additional procedures under which this allowance can be accepted. The MEL shall be drawn up by:",
+      options: [
+        "the operator and may NOT be less restrictive than the Master Minimum Equipment List (MMEL)",
+        "the manufacturer and may be less restrictive than the Master Minimum equipment List (MMEL)",
+        "the operator and may be less restrictive than the Master Minimum equipment List (MMEL)",
+        "the manufacturer and may be more restrictive than the Maste r Minimum Equipment List (MMEL)"
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "190",
+      subject: "Ab-initio",
+      text: "At a given configuration, the wake turbulence of an aeroplane is greater when the aeroplane  is:",
+      options: [
+        "heavy at high airspeed.",
+        "light at low airspeed.",
+        "heavy at low airspeed.",
+        "light at high airspeed."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "191",
+      subject: "Ab-initio",
+      text: "The MMEL (Master Minimum Equipment List) is drawn up by:",
+      options: [
+        "the national authority of state of the operator.",
+        "the aircraft manufacturer.",
+        "the aircraft state of registry.",
+        "the operator."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "347",
+      subject: "Ab-initio",
+      text: "The type of hydroplaning that is most likely to occur at the touchdown area located at both ends of the runway is called:",
+      options: [
+        "rubber reversion.",
+        "rubber steaming.",
+        "dynamic.",
+        "viscous."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "269",
+      subject: "Ab-initio",
+      text: "Aeroplane wake turbulence during take off starts when:",
+      options: [
+        "the nose wheel lifts off the runway.",
+        "out of ground effect.",
+        "slats and flaps are extended only.",
+        "the take off roll commences."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "349",
+      subject: "Ab-initio",
+      text: "A highly concentrated and powerful downdraft of air typically less than 5 km across that lasts for 1 to 5 minutes is..",
+      options: [
+        "a microburst.",
+        "a turbulent boundary layer.",
+        "an inversion.",
+        "a gust front."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "307",
+      subject: "Ab-initio",
+      text: "If the static ports are completely clogged up by ice during a climb..",
+      options: [
+        "the vertical speed indicator will indicate zero.",
+        "the current vertical speed indication will freeze.",
+        "the vertical speed indicator will overread.",
+        "the vertical speed indicator will underread."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "308",
+      subject: "Ab-initio",
+      text: "According to OPS regulations, a Category I operation is a precision instrument approach and landing with a decision height (DH) and with a runway visual range (RVR) not less than..",
+      options: [
+        "100 ft / 350 m",
+        "200 ft / 350 m",
+        "200 ft / 550 m",
+        "100 ft / 550 m"
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "193",
+      subject: "Ab-initio",
+      text: "Which of the alternatives represents the correct relationship?",
+      options: [
+        "VMCG and V 1 should not exceed V R.",
+        "VMCL and V 1 should not exceed V R.",
+        "V2 and V 1 should not exceed V MCG.",
+        "VMCA and V R should not exceed V 1."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "194",
+      subject: "Ab-initio",
+      text: "The stopway is an area which allows an increase only in the:",
+      options: [
+        "take-off distance available.",
+        "landing distance available.",
+        "accelerate -stop distance available.",
+        "take-off run available."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "117",
+      subject: "Ab-initio",
+      text: "The following parameters affect the take -off ground run: 1.decreasing take -off mass 2.increasing take -off mass 3.increasing density 4.decreasing density 5.increasing flap setting 6.decreasing flap setting 7.increasing pressure altitude 8.decreasing pressure altitude Which parameters will decrease the take -off ground run?",
+      options: [
+        "2, 4, 5 and 7",
+        "2, 3, 6 and 7",
+        "1, 3, 5 and 8",
+        "1, 4, 6 and 8"
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "195",
+      subject: "Ab-initio",
+      text: "If air density increases, the take -off distance required / landing distance required will. .",
+      options: [
+        "decrease / decrease.",
+        "increase / decrease.",
+        "increase / increase.",
+        "decrease / increase."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "196",
+      subject: "Ab-initio",
+      text: "How does a change in Pressure Altitude influence the Landing Distance and Ground Roll Distance?",
+      options: [
+        "Higher Pressure Altitude results in a decreased Landing Distance Required and a decreased Ground Roll Distance .",
+        "Lower Pressure Altitude results in a decreased Landing Distance Required and an increased Ground Roll Distance.",
+        "Higher Pressure Altitude results in an increased Landing Distance Required and an increased Ground Roll Distance.",
+        "Lower Pressure Altitude result s in an increased Landing Distance Required and a decreased Ground Roll Distance."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "350",
+      subject: "Ab-initio",
+      text: "Stepped climbs are used on long -distance flights:",
+      options: [
+        "only if the headwind is less or the tailwind is greater than forecast at high altitude.",
+        "to fly as close to the tropopause as possible.",
+        "to fly a profile as close as possible to the optimum altitude as the aeroplane mass reduces.",
+        "for piston -engined aeroplanes only not for jet aeroplanes ."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "197",
+      subject: "Ab-initio",
+      text: "The speed V 1 is defined as:",
+      options: [
+        "take off climb speed.",
+        "take off decision speed.",
+        "engine failure speed.",
+        "speed for best angle of climb."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "352",
+      subject: "Ab-initio",
+      text: "What effect does temperature have on the performance limited take-off mass?",
+      options: [
+        "Falling temperatures will require a lower performance limited take -off mass.",
+        "A change in temperature does not affect the performance limited take- off mass.",
+        "Rising temperatures will lower the performance limited take - off mass.",
+        "Rising temperatures will permit a higher performance limited take -off- mass."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "353",
+      subject: "Ab-initio",
+      text: "What percentages of the head wind and tail wind component are taken into account when calculating the take -off field length required?",
+      options: [
+        "not more than 50% head wind and not less than 100% tail wind.",
+        "not more than 50% head wind and not less than 150% tail wind.",
+        "100% head wind and 100% tail wind.",
+        "not less than 150% head wind and not more than 50% tail wind."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "258",
+      subject: "Ab-initio",
+      text: "Which combination of circumstances or conditions would most likely lead to a tyre speed limited take -off?",
+      options: [
+        "A high runway elevation and a head wind.",
+        "A low runway elevation and a head wind.",
+        "A low runway elevation and a cross wind.",
+        "A high runway elevation and tail wind."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "354",
+      subject: "Ab-initio",
+      text: "During a descent with constant Mach number below the tropopause in ISA conditions, how do the TAS and CAS change? TAS",
+      options: [
+        "decreases, and CAS increases.",
+        "increases, and CAS decreases.",
+        "increases, and CAS increases.",
+        "decreases, and CAS decreases."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "77",
+      subject: "Ab-initio",
+      text: "V1 for a balanced -field is calculated when:",
+      options: [
+        "the take -off mass is field -length limited by the clearway to produce the maximum take -off mass.",
+        "the acceleration/stop distance available is equal to the take -off distance available.",
+        "the take -off mass is field -length limited by the stopway to produce the maximum take -off mass.",
+        "the speed is equal to V2."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "198",
+      subject: "Ab-initio",
+      text: "Moving the CG from an aft to a forward position during flight will",
+      options: [
+        "decrease fuel consumption and decrease the aircraft’s longitudinal stability.",
+        "increase fuel consumption and decrease the aircraft’s longitudinal stability.",
+        "decrease fuel consumption and increase thea ircraft’s longitudinal stability.",
+        "increase fuel consumption and increase the aircraft’s longitudinal stability."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "310",
+      subject: "Ab-initio",
+      text: "In which of the flight conditions listed below is the thrust equal to the drag?",
+      options: [
+        "In a descent with constant TAS",
+        "In a climb with constant IAS",
+        "In unaccelerated level flight                 CRUISE",
+        "In accelerated level flight"
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "116",
+      subject: "Ab-initio",
+      text: "The maximum rate of climb that can be maintained at the absolute ceiling is:",
+      options: [
+        "100 ft/min",
+        "500 ft/min",
+        "0 ft/min",
+        "125 ft/min"
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "356",
+      subject: "Ab-initio",
+      text: "For a contaminant to be considered significant its depth must exceed:",
+      options: [
+        "10 mm of Dry Snow",
+        "5 mm of Wet Snow",
+        "3 mm of Water",
+        "2mm of Water"
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "357",
+      subject: "Ab-initio",
+      text: "How do lift and drag change during the take -off roll?",
+      options: [
+        "Lift increases, and drag decreases.",
+        "Lift is zero, and drag increases.",
+        "Lift remains constant, and drag increases.",
+        "Lift and drag increase."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "199",
+      subject: "Ab-initio",
+      text: "The centre of gravity location of the aeroplane is normally computed along the:",
+      options: [
+        "vertical axis.",
+        "horizontal axis.",
+        "longitudinal axis.",
+        "lateral axis."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "359",
+      subject: "Ab-initio",
+      text: "The traffic load is a part of the..",
+      options: [
+        "Basic Empty Mass.",
+        "Dry Operating Mass.",
+        "Zero Fuel Mass.",
+        "Operating Mass."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "360",
+      subject: "Ab-initio",
+      text: "The Centre of Gravity of a body is that point..",
+      options: [
+        "which is used as the datum for computing moments.",
+        "where the sum of the moments from the external forces acting on the body is equal to zero.",
+        "where the sum of the external forces is equal to zero.",
+        "through which the sum of the forces of all masses of the body is considered to act."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "358",
+      subject: "Ab-initio",
+      text: "Take-Off Mass minus Trip Fuel Mass results in the:",
+      options: [
+        "Reserve Fuel Mass.",
+        "Landing Mass.",
+        "Taxi Mass.",
+        "Zero Fuel Mass."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "115",
+      subject: "Ab-initio",
+      text: "Radiation fog occurs when there is:",
+      options: [
+        "Marked increase in wind speed close to the ground.",
+        "Ground cooling due to radiation.",
+        "Warm air moving over warm surface.",
+        "Marked increase in ground wind speed."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "361",
+      subject: "Ab-initio",
+      text: "Fuel tanks are fitted with baffles to..",
+      options: [
+        "prevent spanwise fuel motion during constant sideslip.",
+        "damp spanwise fuel motion in the tanks.",
+        "assist in cooling the fuel.",
+        "remove air bubbles from the fuel."
+      ],
+      correctIndex: 1,
+      explanation: ""
+    },
+{
+      id: "202",
+      subject: "Ab-initio",
+      text: "The engine air in takes of large transport aircraft are usually protected against ice by..",
+      options: [
+        "hot bleed air.",
+        "hot engine oil.",
+        "pressurised fluid.",
+        "inflatable boots."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "311",
+      subject: "Ab-initio",
+      text: "What is the minimum speed for a wind to be classified as a jet stream?",
+      options: [
+        "70 kt.",
+        "100 kt.",
+        "50 kt.",
+        "60 kt."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "204",
+      subject: "Ab-initio",
+      text: "The angle of attack of an aerofoil section is th e angle between the..",
+      options: [
+        "camber line and the horizontal.",
+        "chord line and the bottom surface of the aerofoil.",
+        "camber line and the downwash.",
+        "chord line and the relative undisturbed airflow."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "312",
+      subject: "Ab-initio",
+      text: "What are the primary roll controls on a conventional aeroplane?",
+      options: [
+        "The rudder.",
+        "Symmetrically deflected spoilers.",
+        "The ailerons.",
+        "Asymmetrically extended leading edge flaps."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "246",
+      subject: "Ab-initio",
+      text: "Given a constant load factor, which of these statements about the variation of induced drag with changes of speed and mass are correct or incorrect? 1. When speed increases, induced drag decreases. 2. When mass increases, induced drag increases.",
+      options: [
+        "1 is incorrect, 2 is correct.",
+        "1 is correct, 2 is incorrect.",
+        "1 is incorrect, 2 is incorrect.",
+        "1 is correct, 2 is correct."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "205",
+      subject: "Ab-initio",
+      text: "Which of the following combinations is likely to result in the most accurate Area Navigation (RNAV) fixes?",
+      options: [
+        "VOR/DME",
+        "VOR/VOR",
+        "NDB/VOR",
+        "DME/DME"
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "314",
+      subject: "Ab-initio",
+      text: "Rotation around the lateral axis is called:",
+      options: [
+        "pitching",
+        "rolling",
+        "slipping",
+        "yawing."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "315",
+      subject: "Ab-initio",
+      text: "Positive static stability of an aeroplane means that following a disturbance from the equilibrium condition:",
+      options: [
+        "the initial tendency is to return towards its equilibrium condition.",
+        "the tendency is to move with an oscillatory motion of decreasing amplitude.",
+        "the initial tendency is to diverge further from its eq uilibrium condition.",
+        "the tendency is to move with an oscillatory motion of increasing amplitude."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "362",
+      subject: "Ab-initio",
+      text: "The Mach number is the ratio between the:",
+      options: [
+        "IAS of the aeroplane and the speed of sound at sea level.",
+        "TAS of the aeroplane and the speed of sound at sea level.",
+        "IAS of the aeroplane and the speed of sound of the undisturbed flow.",
+        "TAS of the aeroplane and the speed of sound of the undisturbed airflow"
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "206",
+      subject: "Ab-initio",
+      text: "The angle between the aeroplane longitudinal axis and the wing root chord line is the:",
+      options: [
+        "flight path angle.",
+        "angle of attack.",
+        "angle of incidence.",
+        "glide angle."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "416",
+      subject: "Ab-initio",
+      text: "What is the effect of increasing wing aspect ratio on induced drag?",
+      options: [
+        "It reduces because the effect of wing -tip vortices is reduced.",
+        "It increases because increasing aspect ratio produces greater downwash.",
+        "It is unaffected because there is no relation between aspect ratio and induced drag.",
+        "It increases because increasing aspect ratio increases frontal area."
+      ],
+      correctIndex: 0,
+      explanation: ""
+    },
+{
+      id: "364",
+      subject: "Ab-initio",
+      text: "A slotted flap will increase the CL MAX by:",
+      options: [
+        "increasing the critical angle of attack.",
+        "increasing only the camber of the aerofoil.",
+        "increasing the camber of the aerofoil and re -energising the airflow.",
+        "decreasing the skin friction."
+      ],
+      correctIndex: 2,
+      explanation: ""
+    },
+{
+      id: "248",
+      subject: "Ab-initio",
+      text: "Which of these statements about induced drag are correct or incorrect? I. Induced drag increases as angle of attack decreases. II. At constant load factor, induced drag increases  with decreasing aeroplane mass.",
+      options: [
+        "I is correct, II is correct.",
+        "I is incorrect, II is correct.",
+        "I is correct, II is incorrect.",
+        "I is incorrect, II is incorrect."
+      ],
+      correctIndex: 3,
+      explanation: ""
+    },
+{
+      id: "244",
+      subject: "Ab-initio",
+      text: "The most forward CG location may be limited by://similar question but the same answer 1) insufficient flare capability. 2) excessive in -flight manoeuvrability. 3) insufficient in -flight manoeuvrability. The combination that regroups all of the correct statements is:",
+      options: [
+        "1,2",
+        "2",
+        "1,3",
+        "3"
+      ],
+      correctIndex: 2,
+      explanation: ""
+    }
+];
+
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let answeredCurrent = false;
+
+    const questionCountInput = document.getElementById("questionCount");
+    const startBtn = document.getElementById("startBtn");
+    const questionContainer = document.getElementById("questionContainer");
+
+    const totalQuestionsBadge = document.getElementById("totalQuestionsBadge");
+    const correctBadge = document.getElementById("correctBadge");
+    const wrongBadge = document.getElementById("wrongBadge");
+    const accuracyBadge = document.getElementById("accuracyBadge");
+
+    const sessionTitle = document.getElementById("sessionTitle");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressFill = document.getElementById("progressFill");
+
+    function init() {
+      totalQuestionsBadge.textContent = QUESTION_BANK.length.toString();
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function startSession() {
+      const requestedCount = parseInt(questionCountInput.value || "1", 10);
+      let pool = [...QUESTION_BANK];
+      shuffle(pool);
+      const count = Math.min(requestedCount, pool.length);
+      activeQuestions = pool.slice(0, count);
+
+      currentIndex = 0;
+      correctCount = 0;
+      wrongCount = 0;
+      answeredCurrent = false;
+      updateStats();
+      updateProgress();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      if (!activeQuestions.length) {
+        questionContainer.innerHTML =
+          '<div class="empty-state">Start a session from the left panel to begin practicing your ATPL questions.</div>';
+        sessionTitle.textContent = "No session running";
+        progressLabel.textContent = "0 / 0";
+        progressFill.style.width = "0%";
+        return;
+      }
+
+      const q = activeQuestions[currentIndex];
+      sessionTitle.textContent = `Ab-initio • Question ${currentIndex + 1}`;
+      progressLabel.textContent = `${currentIndex + 1} / ${activeQuestions.length}`;
+
+      const letters = ["A", "B", "C", "D", "E", "F"];
+
+      let html = `
+        <div class="question-header">
+          <div class="question-meta">Question ID: ${q.id}</div>
+          <div class="badge">Ab-initio</div>
+        </div>
+        <div class="question-text">${q.text}</div>
+        <div class="answers">
+      `;
+
+      q.options.forEach((opt, idx) => {
+        html += `
+          <div class="answer" data-index="${idx}">
+            <div class="answer-letter">${letters[idx] || ""}</div>
+            <div class="answer-text">${opt}</div>
+          </div>
+        `;
+      });
+
+      html += `
+        </div>
+        <div class="controls">
+          <button class="btn-secondary" id="revealBtn">Show answer</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" id="prevBtn">Prev</button>
+            <button class="btn-primary-small" id="submitBtn" disabled>Confirm</button>
+            <button class="btn-secondary" id="nextBtn">Next</button>
+          </div>
+        </div>
+        <div id="feedback"></div>
+      `;
+
+      questionContainer.innerHTML = html;
+
+      const answerEls = questionContainer.querySelectorAll(".answer");
+      answerEls.forEach(el =>
+        el.addEventListener("click", () => onSelectAnswer(el))
+      );
+
+      document.getElementById("submitBtn").addEventListener("click", onSubmitAnswer);
+      document.getElementById("nextBtn").addEventListener("click", goNextQuestion);
+      document.getElementById("prevBtn").addEventListener("click", goPrevQuestion);
+      document.getElementById("revealBtn").addEventListener("click", revealAnswer);
+    }
+
+    function onSelectAnswer(element) {
+      if (answeredCurrent) return;
+
+      const answers = questionContainer.querySelectorAll(".answer");
+      answers.forEach(a => a.classList.remove("selected"));
+      element.classList.add("selected");
+
+      document.getElementById("submitBtn").disabled = false;
+    }
+
+    function onSubmitAnswer() {
+      if (answeredCurrent) return;
+
+      const q = activeQuestions[currentIndex];
+      const answers = questionContainer.querySelectorAll(".answer");
+      const feedbackEl = document.getElementById("feedback");
+      const submitBtn = document.getElementById("submitBtn");
+
+      let selectedIndex = -1;
+      answers.forEach(a => {
+        if (a.classList.contains("selected")) {
+          selectedIndex = parseInt(a.getAttribute("data-index"), 10);
+        }
+      });
+
+      if (selectedIndex === -1) return;
+
+      answeredCurrent = true;
+      submitBtn.disabled = true;
+
+      answers.forEach(a => {
+        const idx = parseInt(a.getAttribute("data-index"), 10);
+        if (idx === q.correctIndex) {
+          a.classList.add("correct");
+        }
+        if (idx === selectedIndex && idx !== q.correctIndex) {
+          a.classList.add("incorrect");
+        }
+      });
+
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) {
+        correctCount++;
+        feedbackEl.innerHTML = '<div class="feedback correct">✅ Correct</div>';
+      } else {
+        wrongCount++;
+        feedbackEl.innerHTML = '<div class="feedback incorrect">❌ Incorrect</div>';
+      }
+
+      updateStats();
+      updateProgress();
+
+      // Auto-move to next question after a short delay (if not last)
+      if (currentIndex < activeQuestions.length - 1) {
+        setTimeout(() => {
+          currentIndex++;
+          answeredCurrent = false;
+          updateProgress();
+          renderQuestion();
+        }, 600);
+      }
+    }
+
+    function revealAnswer() {
+      const q = activeQuestions[currentIndex];
+      const answers = questionContainer.querySelectorAll(".answer");
+      answers.forEach(a => {
+        const idx = parseInt(a.getAttribute("data-index"), 10);
+        if (idx === q.correctIndex) {
+          a.classList.add("correct");
+        }
+      });
+    }
+
+    function goNextQuestion() {
+      if (!activeQuestions.length) return;
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex++;
+        answeredCurrent = false;
+        updateProgress();
+        renderQuestion();
+      }
+    }
+
+    function goPrevQuestion() {
+      if (!activeQuestions.length) return;
+      if (currentIndex > 0) {
+        currentIndex--;
+        answeredCurrent = false;
+        updateProgress();
+        renderQuestion();
+      }
+    }
+
+    function updateStats() {
+      correctBadge.textContent = correctCount.toString();
+      wrongBadge.textContent = wrongCount.toString();
+      const totalAnswered = correctCount + wrongCount;
+      const accuracy = totalAnswered === 0
+        ? 0
+        : Math.round((correctCount / totalAnswered) * 100);
+      accuracyBadge.textContent = `${accuracy}%`;
+    }
+
+    function updateProgress() {
+      if (!activeQuestions.length) {
+        progressFill.style.width = "0%";
+        progressLabel.textContent = "0 / 0";
+        return;
+      }
+      const value = ((currentIndex + 1) / activeQuestions.length) * 100;
+      progressFill.style.width = `${value}%`;
+      progressLabel.textContent = `${currentIndex + 1} / ${activeQuestions.length}`;
+    }
+
+    startBtn.addEventListener("click", startSession);
+    init();
+  </script>
+</body>
+</html>
